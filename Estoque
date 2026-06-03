@@ -1,0 +1,97 @@
+import json
+def add_produto(estoque):
+    produto = input("Digite o nome do produto que você quer adicionar: ")
+    while True:
+        r = input(f"É esse produto que você quer adicionar:{produto}\nSim/Não: ").upper()
+        if r == "SIM":
+            break
+        else:
+            produto = input("Digite o nome do produto que você quer adicionar: ")
+            continue
+    while True:
+        qtd = input(f"Quantas unidades do produto {produto} você quer adicionar ao estoque: ")
+        if qtd.isdigit():
+            qtd = int(qtd)
+            break
+        else:
+            print("\nERRO:Só é possível adicionar números.\n")
+    if produto in estoque:
+        estoque[produto] += qtd
+    else:
+        estoque[produto] = qtd
+    print(f"Adicionado: {qtd} unidade de {produto}")
+def listar_produto(estoque):
+    print("Lista de todos os produtos no estoque: ")
+    if len(estoque) > 0:
+        for itens, quantidade in estoque.items():
+            print(f"{itens}: {quantidade}")
+    else:
+        print("Nenhum produto no estoque")
+def retirar_produto(estq):
+    if len(estq) == 0:
+        print("Nenhum produto está no estoque para ser retirado")
+    else:
+        retirar = input("Qual o nome do produto que você quer retirar: ")
+        if retirar not in estq:
+            print("Esse produto não se encontra no estoque")
+        else:
+            qtd = input(f"Atualmente temos {estq[retirar]} unidades de {retirar}\nQual a quantidade que você quer retirar do estoque: ")
+            while True:
+                if qtd.isdigit():
+                    qtd = int(qtd)
+                    if qtd > estq[retirar]:
+                        qtd = int(input(f"Você não pode retirar mais do que {estq[retirar]}.\nQual a quantidade que você quer retirar do estoque: "))
+                    else:
+                        estq[retirar] -= qtd
+                        if estq[retirar] == 0:
+                            del estq[retirar]
+                        break
+                else:
+                    print("Não é possível colocar letras em quantidade.")
+def relatorio_produto(estoque):
+    if len(estoque) == 0:
+        print("Não tem nada no estoque")
+        pass
+    else:
+        maior = max(estoque, key=estoque.get)
+        menor = min(estoque, key=estoque.get)
+        print(f"Produto com maior quantidade no estoque:\n{maior}: {estoque[maior]}")
+        print(f"Produto com menor quantidade no estoque:\n{menor}: {estoque[menor]}")
+def carregar_estoque():
+    try:
+        with open("estoque.json","r") as arquivo:
+            return json.load(arquivo)
+
+    except FileNotFoundError:
+        return {}
+    
+    except json.JSONDecodeError:
+        return {}
+def salvar_estoque(estoque):
+    with open("estoque.json","w") as arquivo:
+        json.dump(estoque, arquivo)
+estoque = carregar_estoque()
+print("Bem vindo ao estoque")
+while True:
+    açao = input("Você quer adicionar, remover, listar, ver o relatorio ou sair: ").upper()
+    if açao == "SAIR":
+        print("SAINDO.....")
+        print("=" * 50)
+        break
+    elif açao == "ADICIONAR":
+        add_produto(estoque)
+        salvar_estoque(estoque)
+        print("=" * 50)
+    elif açao == "REMOVER":
+        retirar_produto(estoque)
+        salvar_estoque(estoque)
+        print("=" * 50)
+    elif açao == "LISTAR":
+        listar_produto(estoque)
+        print("=" * 50)
+    elif "RELATORIO" in açao:
+        relatorio_produto(estoque)
+        print("=" * 50)
+    else:
+        print(f"ERRO: função {açao} não identificada")
+        print("=" * 50)
