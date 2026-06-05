@@ -1,6 +1,7 @@
 import json
 def add_produto(estoque):
     produto = input("Digite o nome do produto que você quer adicionar: ")
+
     while True:
         r = input(f"É esse produto que você quer adicionar:{produto}\nSim/Não: ").upper()
         if r == "SIM":
@@ -8,23 +9,47 @@ def add_produto(estoque):
         else:
             produto = input("Digite o nome do produto que você quer adicionar: ")
             continue
-    while True:
-        qtd = input(f"Quantas unidades do produto {produto} você quer adicionar ao estoque: ")
-        if qtd.isdigit():
-            qtd = int(qtd)
-            break
-        else:
-            print("\nERRO:Só é possível adicionar números.\n")
-    if produto in estoque:
-        estoque[produto] += qtd
+    if produto not in estoque:
+        while True:
+            qtd = input(f"Quantas unidades do produto {produto} você quer adicionar ao estoque: ")
+            if qtd.isdigit():
+                qtd = int(qtd)
+                break
+            else:
+                print("\nERRO:Só é possível adicionar números.\n")
+        while True:
+            try: 
+                preco = float(input(f"Qual o preço unitário do produto: "))
+                break
+            except ValueError:
+                print("\nERRO:Só é possível adicionar números.\n")
+        estoque[produto] = {}
+        estoque[produto]["preço"] = preco
+        estoque[produto]["quantidade"] = qtd
     else:
-        estoque[produto] = qtd
+        while True:
+            qtd = input(f"Quantas unidades a mais você vai adicionar: ")
+            if qtd.isdigit():
+                qtd = int(qtd)
+                break
+            else:
+                print("\nERRO:Só é possível adicionar números.\n")
+        mudou = input("O preço mudou Sim/Não: ").upper()
+        if mudou == "S" or mudou == "SIM":
+            while True:
+                try:
+                    preco = float(input(f"Quantas unidades do produto {produto} você quer adicionar ao estoque: "))
+                    break
+                except ValueError:
+                    print("\nERRO:Só é possível adicionar números.\n")
+        estoque[produto]["quantidade"] += qtd
+        estoque[produto]["preço"] += preco
     print(f"Adicionado: {qtd} unidade de {produto}")
 def listar_produto(estoque):
     print("Lista de todos os produtos no estoque: ")
     if len(estoque) > 0:
-        for itens, quantidade in estoque.items():
-            print(f"{itens}: {quantidade}")
+        for itens in estoque.keys():
+            print(f"{itens}: {estoque[itens]['quantidade']}")
     else:
         print("Nenhum produto no estoque")
 def retirar_produto(estq):
@@ -35,15 +60,15 @@ def retirar_produto(estq):
         if retirar not in estq:
             print("Esse produto não se encontra no estoque")
         else:
-            qtd = input(f"Atualmente temos {estq[retirar]} unidades de {retirar}\nQual a quantidade que você quer retirar do estoque: ")
+            qtd = input(f"Atualmente temos {estq[retirar]['quantidade']} unidades de {retirar}\nQual a quantidade que você quer retirar do estoque: ")
             while True:
                 if qtd.isdigit():
                     qtd = int(qtd)
-                    if qtd > estq[retirar]:
+                    if qtd > estq[retirar]["quantidade"]:
                         qtd = int(input(f"Você não pode retirar mais do que {estq[retirar]}.\nQual a quantidade que você quer retirar do estoque: "))
                     else:
-                        estq[retirar] -= qtd
-                        if estq[retirar] == 0:
+                        estq[retirar]["quantidade"] -= qtd
+                        if estq[retirar]["quantidade"] == 0:
                             del estq[retirar]
                         break
                 else:
@@ -53,8 +78,8 @@ def relatorio_produto(estoque):
         print("Não tem nada no estoque")
         pass
     else:
-        maior = max(estoque, key=estoque.get)
-        menor = min(estoque, key=estoque.get)
+        maior = max(estoque, key=lambda produto: estoque[produto]['quantidade'])
+        menor = min(estoque, key=lambda produto: estoque[produto]['quantidade'])
         print(f"Produto com maior quantidade no estoque:\n{maior}: {estoque[maior]}")
         print(f"Produto com menor quantidade no estoque:\n{menor}: {estoque[menor]}")
 def carregar_estoque():
